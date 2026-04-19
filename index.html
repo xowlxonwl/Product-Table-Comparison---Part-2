@@ -1,0 +1,167 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="X-UA-Compatible" content="ie=edge">
+<title>Product Table Comparison</title>
+<style>
+body { font-family: Arial; padding: 20px; }
+table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+th { background-color: #e0e0e0; }
+th, td { border: 1px solid #ccc; padding: 10px; text-align: left; }
+button { margin-right: 10px; padding: 10px; }
+#method { margin-top: 15px; font-weight: bold; }
+form { margin-top: 20px; }
+input { margin-right: 10px; padding: 5px; }
+.action { border: none; width: 40px; background: transparent; }
+td.action { border: none; }
+.action button { background: transparent; border: none; cursor: pointer; font-size: 18px; color: #555; }
+.action button:active { transform: scale(0.95); }
+.action button:hover { color: red; transform: scale(1.2); }
+</style>
+</head>
+<body><h2>Product Table</h2><button id="btnInner" type="button">Load using innerHTML</button> <button id="btnDOM" type="button">Load using DOM</button> <button id="btnClear" type="button">Clear Table</button> <button id="btnTest" type="button">Run Performance Test</button>
+
+<form id="form">
+<input type="text" id="name" placeholder="Product Name" required>
+<input type="text" id="price" placeholder="Price" required>
+<input type="text" id="category" placeholder="Category" required>
+<button type="submit">Add Product</button>
+</form><table id="table">
+<thead>
+<tr>
+<th>Product Name</th>
+<th>Price</th>
+<th>Category</th>
+<th class="action"></th>
+</tr>
+</thead>
+<tbody></tbody>
+</table><div id="method">Method Used: None</div><script>
+let currentMethod = "";
+
+let products = [
+{ name: "Glow-in-the-dark Plant", price: "₱750", category: "Weird Nature" },
+{ name: "Self-stirring Mug", price: "₱520", category: "Gadgets" },
+{ name: "Invisible Ink Pen", price: "₱180", category: "Mystery" },
+{ name: "Mini Desktop Vacuum", price: "₱430", category: "Odd Tools" },
+{ name: "USB Heated Slippers", price: "₱890", category: "Comfort Tech" }
+];
+
+function renderInnerHTML() {
+let rows = "";
+products.forEach((p, index) => {
+rows += `<tr>
+<td>${p.name}</td>
+<td>${p.price}</td>
+<td>${p.category}</td>
+<td class="action"><button onclick="deleteRow(${index})">✖</button></td>
+</tr>`;
+});
+document.querySelector("#table tbody").innerHTML = rows;
+}
+
+function renderDOM() {
+const tbody = document.querySelector("#table tbody");
+tbody.innerHTML = "";
+products.forEach((p, index) => {
+const tr = document.createElement("tr");
+
+const td1 = document.createElement("td");
+const td2 = document.createElement("td");
+const td3 = document.createElement("td");
+const td4 = document.createElement("td");
+
+const btn = document.createElement("button");
+btn.textContent = "✖";
+btn.onclick = function() { deleteRow(index); };
+
+
+td1.textContent = p.name;
+td2.textContent = p.price;
+td3.textContent = p.category;
+
+
+td4.className = "action";
+td4.appendChild(btn);
+
+tr.appendChild(td1);
+tr.appendChild(td2);
+tr.appendChild(td3);
+tr.appendChild(td4);
+
+tbody.appendChild(tr);
+});
+}
+
+function deleteRow(index) {
+products.splice(index, 1);
+if (currentMethod === "innerHTML") renderInnerHTML();
+else if (currentMethod === "DOM") renderDOM();
+else renderInnerHTML();
+}
+
+function loadInnerHTML() {
+currentMethod = "innerHTML";
+renderInnerHTML();
+document.getElementById("method").textContent = "Method Used: innerHTML";
+}
+
+function loadDOM() {
+currentMethod = "DOM";
+renderDOM();
+document.getElementById("method").textContent = "Method Used: DOM";
+}
+
+function clearTable() {
+products = [];
+document.querySelector("#table tbody").innerHTML = "";
+document.getElementById("method").textContent = "Method Used: None";
+}
+
+document.getElementById("form").onsubmit = function(e) {
+e.preventDefault();
+const name = document.getElementById("name").value;
+const price = document.getElementById("price").value;
+const category = document.getElementById("category").value;
+products.push({ name, price, category });
+if (currentMethod === "innerHTML") renderInnerHTML();
+if (currentMethod === "DOM") renderDOM();
+this.reset();
+};
+
+function generateManyProducts(count) {
+let arr = [];
+for (let i = 1; i <= count; i++) {
+arr.push({
+name: "Product " + i,
+price: "₱" + Math.floor(Math.random() * 100),
+category: "Category " + (i % 5 + 1)
+});
+}
+return arr;
+}
+
+function runTest() {
+const many = generateManyProducts(100);
+
+console.time("innerHTML");
+products = many.slice();
+renderInnerHTML();
+console.timeEnd("innerHTML");
+
+console.time("DOM");
+products = many.slice();
+renderDOM();
+console.timeEnd("DOM");
+}
+
+document.getElementById("btnInner").onclick = loadInnerHTML;
+currentMethod = "innerHTML";
+renderInnerHTML();
+document.getElementById("btnDOM").onclick = loadDOM;
+document.getElementById("btnClear").onclick = clearTable;
+document.getElementById("btnTest").onclick = runTest;
+
+</script></body>
+</html>
